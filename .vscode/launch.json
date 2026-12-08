@@ -8,8 +8,8 @@
       "args": [],
       "stopAtEntry": false,
       "externalConsole": true,
-      "cwd": "d:/TY/CN/LAB/Q1-encoding-techniques",
-      "program": "d:/TY/CN/LAB/Q1-encoding-techniques/build/Debug/outDebug",
+      "cwd": "d:/TY/CN/LAB/Q01-encoding-techniques",
+      "program": "d:/TY/CN/LAB/Q01-encoding-techniques/build/Debug/outDebug",
       "MIMode": "gdb",
       "miDebuggerPath": "gdb",
       "setupCommands": [
