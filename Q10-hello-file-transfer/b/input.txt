@@ -1,0 +1,2 @@
+Hello, this is my CN lab assignment.
+This file is transferred using TCP.
