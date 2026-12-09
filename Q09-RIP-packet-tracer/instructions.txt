@@ -1,0 +1,406 @@
+Q9 - RIP ROUTING PROTOCOL USING CISCO PACKET TRACER
+
+========== DEVICES REQUIRED ==========
+
+3 Routers (2911)
+3 Switches (2960-24TT)
+3 PCs
+
+========== CONNECTIONS ==========
+
+Router0 G0/1 → Router1 G0/1
+Router1 G0/2 → Router2 G0/1
+Router0 G0/2 → Router2 G0/2
+
+Router0 G0/0 → Switch0 Fa0/2
+Router1 G0/0 → Switch1 Fa0/2
+Router2 G0/0 → Switch2 Fa0/2
+
+PC0 Fa0 → Switch0 Fa0/1
+PC1 Fa0 → Switch1 Fa0/1
+PC2 Fa0 → Switch2 Fa0/1
+
+Use Connections → Automatically Choose Connection Type.
+
+========== PC IP CONFIGURATION ==========
+
+PC → Desktop → IP Configuration → Static
+
+PC0:
+IP Address: 192.168.1.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.1.1
+
+PC1:
+IP Address: 192.168.2.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.2.1
+
+PC2:
+IP Address: 192.168.3.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.3.1
+
+========== ROUTER IP CONFIGURATION ==========
+
+Router0 (R1):
+G0/0: 192.168.1.1
+G0/1: 10.0.0.1
+G0/2: 10.0.0.9
+
+Router1 (R2):
+G0/0: 192.168.2.1
+G0/1: 10.0.0.2
+G0/2: 10.0.0.5
+
+Router2 (R3):
+G0/0: 192.168.3.1
+G0/1: 10.0.0.6
+G0/2: 10.0.0.10
+
+LAN Subnet Mask: 255.255.255.0
+Router-to-Router Subnet Mask: 255.255.255.252
+
+========== ROUTER0 CLI (R1) ==========
+
+enable
+configure terminal
+hostname R1
+
+interface g0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+
+interface g0/1
+ip address 10.0.0.1 255.255.255.252
+no shutdown
+exit
+
+interface g0/2
+ip address 10.0.0.9 255.255.255.252
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 192.168.1.0
+network 10.0.0.0
+exit
+
+end
+write memory
+
+========== ROUTER1 CLI (R2) ==========
+
+enable
+configure terminal
+hostname R2
+
+interface g0/0
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+
+interface g0/1
+ip address 10.0.0.2 255.255.255.252
+no shutdown
+exit
+
+interface g0/2
+ip address 10.0.0.5 255.255.255.252
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 192.168.2.0
+network 10.0.0.0
+exit
+
+end
+write memory
+
+========== ROUTER2 CLI (R3) ==========
+
+enable
+configure terminal
+hostname R3
+
+interface g0/0
+ip address 192.168.3.1 255.255.255.0
+no shutdown
+exit
+
+interface g0/1
+ip address 10.0.0.6 255.255.255.252
+no shutdown
+exit
+
+interface g0/2
+ip address 10.0.0.10 255.255.255.252
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 192.168.3.0
+network 10.0.0.0
+exit
+
+end
+write memory
+
+========== SUBNET MASK CALCULATION ==========
+
+LAN Network:
+
+Network Bits = 24
+Host Bits = 8
+Usable Hosts = 2^8 - 2 = 254
+Subnet Mask = 255.255.255.0
+
+Router-to-Router Network:
+
+Required Hosts = 2
+Host Bits = 2
+Usable Hosts = 2^2 - 2 = 2
+Network Bits = 32 - 2 = 30
+Subnet Mask = 255.255.255.252
+Block Size = 256 - 252 = 4
+
+R1-R2 Link:
+
+Network ID: 10.0.0.0
+R1: 10.0.0.1
+R2: 10.0.0.2
+Broadcast: 10.0.0.3
+
+R2-R3 Link:
+
+Network ID: 10.0.0.4
+R2: 10.0.0.5
+R3: 10.0.0.6
+Broadcast: 10.0.0.7
+
+R1-R3 Link:
+
+Network ID: 10.0.0.8
+R1: 10.0.0.9
+R3: 10.0.0.10
+Broadcast: 10.0.0.11
+
+========== RIP COMMAND MEANINGS ==========
+
+router rip - Start RIP routing process.
+
+version 2 - Enable RIPv2, which supports subnet masks and classless routing.
+
+no auto-summary - Disable automatic classful network summarization.
+
+network 192.168.1.0 - Enable RIP on matching LAN interfaces.
+
+network 10.0.0.0 - Enable RIP on matching inter-router interfaces belonging to the 10.0.0.0/8 major network.
+
+========== WHY ONLY NETWORK 10.0.0.0? ==========
+
+All three inter-router subnets:
+
+10.0.0.0/30
+10.0.0.4/30
+10.0.0.8/30
+
+Belong to the same Class A major network: 10.0.0.0/8.
+
+Therefore, a single network 10.0.0.0 command enables RIP on both inter-router interfaces of each router.
+
+No wildcard mask is required in RIP.
+
+========== VERIFICATION COMMANDS ==========
+
+Execute on all three routers:
+
+show ip interface brief
+show ip route
+show ip route rip
+show ip protocols
+show ip rip database
+
+All configured interfaces should show up/up.
+
+Expected RIP routes on R1:
+
+R 192.168.2.0/24 [120/1] via 10.0.0.2
+R 192.168.3.0/24 [120/1] via 10.0.0.10
+
+120 = Administrative Distance
+1 = Hop Count
+
+Routing Table Symbols:
+
+C - Directly connected network
+L - Local interface address
+R - RIP learned route
+O - OSPF learned route
+S - Static route
+
+========== PING TESTING ==========
+
+PC0 Command Prompt:
+
+ping 192.168.1.1
+ping 192.168.2.2
+ping 192.168.3.2
+tracert 192.168.3.2
+
+PC1 Command Prompt:
+
+ping 192.168.1.2
+ping 192.168.3.2
+
+PC2 Command Prompt:
+
+ping 192.168.1.2
+ping 192.168.2.2
+tracert 192.168.1.2
+
+========== SHORTEST PATH DEMONSTRATION ==========
+
+PC0 Command Prompt:
+
+tracert 192.168.3.2
+
+Expected Path:
+
+PC0 → R1 → R3 → PC2
+
+RIP selects the route with the minimum hop count.
+
+========== AUTOMATIC REROUTING DEMONSTRATION ==========
+
+Disable direct connection between R1 and R3.
+
+R1 CLI:
+
+enable
+configure terminal
+interface g0/2
+shutdown
+exit
+end
+
+Allow RIP to converge.
+
+R1 CLI:
+
+show ip route rip
+
+PC0 Command Prompt:
+
+ping 192.168.3.2
+tracert 192.168.3.2
+
+Expected New Path:
+
+PC0 → R1 → R2 → R3 → PC2
+
+RIP metric for LAN3 changes from 1 to 2.
+
+========== RESTORE ORIGINAL CONNECTION ==========
+
+R1 CLI:
+
+enable
+configure terminal
+interface g0/2
+no shutdown
+exit
+end
+write memory
+
+Allow RIP to converge.
+
+PC0 Command Prompt:
+
+ping 192.168.3.2
+tracert 192.168.3.2
+
+Expected Path:
+
+PC0 → R1 → R3 → PC2
+
+========== SIMULATION MODE ==========
+
+1. Open Simulation Mode.
+2. Click Edit Filters.
+3. Select RIP and ICMP.
+4. Generate ping from PC0 to PC2.
+5. Use Capture/Forward or Auto Capture/Play.
+6. Observe ICMP packet transmission.
+7. Observe periodic RIP routing updates.
+8. Click packets to inspect PDU details.
+
+========== IMPORTANT VIVA POINTS ==========
+
+RIP: Routing Information Protocol
+Routing Type: Dynamic Distance Vector Routing
+Algorithm: Bellman-Ford based
+Metric: Hop Count
+Maximum Hop Count: 15
+Hop Count 16: Unreachable
+Administrative Distance: 120
+Periodic Update Interval: 30 seconds
+Transport Protocol: UDP
+Port Number: 520
+RIPv2 Multicast Address: 224.0.0.9
+Routing Table Symbol: R
+
+========== OSPF VS RIP ==========
+
+OSPF:
+Link State Routing
+Dijkstra Algorithm
+Cost Metric
+Administrative Distance 110
+Uses Area
+Uses Router ID
+Uses Wildcard Mask in Network Commands
+Generally Faster Convergence
+
+RIP:
+Distance Vector Routing
+Bellman-Ford based Algorithm
+Hop Count Metric
+Administrative Distance 120
+No Area
+No Router ID Configuration
+No Wildcard Mask
+Generally Slower Convergence
+
+========== IMPORTANT INSTRUCTIONS ==========
+
+These commands are for a fresh topology created during the lab exam.
+
+No switch CLI configuration required.
+No VLAN configuration required.
+No static routing required.
+No wildcard mask required.
+No router ID required.
+No area configuration required.
+
+Only specify locally connected major networks.
+
+RIP automatically learns remote networks.
+
+If ping fails initially, allow RIP to converge and repeat the ping.
+
+Restore all connections before saving the final file.
+
+========== SAVE FILE ==========
+
+File → Save As → Q9_RIP.pkt
+
+========== END ==========

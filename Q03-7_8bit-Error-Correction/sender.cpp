@@ -116,6 +116,14 @@ int main(){
     return 0;
 }
 
-/*
+// (1<<r) : Calculates 2 raised to power r.
+// (i&(i-1))!=0 : Identifies data positions by skipping 1,2,4,8.
+// (i&p) : Start at p, take p bits, skip p bits and repeat.
+// h[p]^=h[i] : Calculate even parity using XOR.
 
-*/
+// p*=2 : Generate parity positions 1,2,4,8.
+// error+=p : Add failed parity positions to find error position.
+
+// char(h[i]+'0') : Convert integer into character.
+
+// value=value*2+(b-'0') : Convert binary into decimal.

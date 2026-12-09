@@ -1,0 +1,311 @@
+Q8 - OSPF ROUTING PROTOCOL USING CISCO PACKET TRACER
+
+========== DEVICES REQUIRED ==========
+
+3 Routers (2911)
+3 Switches (2960-24TT)
+3 PCs
+
+========== CONNECTIONS ==========
+
+Router0 G0/1 → Router1 G0/1
+Router1 G0/2 → Router2 G0/1
+
+Router0 G0/0 → Switch0 Fa0/2
+Router1 G0/0 → Switch1 Fa0/2
+Router2 G0/0 → Switch2 Fa0/2
+
+PC0 Fa0 → Switch0 Fa0/1
+PC1 Fa0 → Switch1 Fa0/1
+PC2 Fa0 → Switch2 Fa0/1
+
+Use Connections → Automatically Choose Connection Type.
+
+========== PC IP CONFIGURATION ==========
+
+PC → Desktop → IP Configuration → Static
+
+PC0:
+IP Address: 192.168.1.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.1.1
+
+PC1:
+IP Address: 192.168.2.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.2.1
+
+PC2:
+IP Address: 192.168.3.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.3.1
+
+========== ROUTER IP CONFIGURATION ==========
+
+Router0 (R1):
+G0/0: 192.168.1.1
+G0/1: 10.0.0.1
+
+Router1 (R2):
+G0/0: 192.168.2.1
+G0/1: 10.0.0.2
+G0/2: 10.0.0.5
+
+Router2 (R3):
+G0/0: 192.168.3.1
+G0/1: 10.0.0.6
+
+LAN Subnet Mask: 255.255.255.0
+Router-to-Router Subnet Mask: 255.255.255.252
+
+========== ROUTER0 CLI (LEFT ROUTER) ==========
+
+enable
+configure terminal
+hostname R1
+
+interface g0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+
+interface g0/1
+ip address 10.0.0.1 255.255.255.252
+no shutdown
+exit
+
+router ospf 1
+router-id 1.1.1.1
+network 192.168.1.0 0.0.0.255 area 0
+network 10.0.0.0 0.0.0.3 area 0
+exit
+
+end
+write memory
+
+========== ROUTER1 CLI (MIDDLE ROUTER) ==========
+
+enable
+configure terminal
+hostname R2
+
+interface g0/0
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+
+interface g0/1
+ip address 10.0.0.2 255.255.255.252
+no shutdown
+exit
+
+interface g0/2
+ip address 10.0.0.5 255.255.255.252
+no shutdown
+exit
+
+router ospf 1
+router-id 2.2.2.2
+network 192.168.2.0 0.0.0.255 area 0
+network 10.0.0.0 0.0.0.3 area 0
+network 10.0.0.4 0.0.0.3 area 0
+exit
+
+end
+write memory
+
+========== ROUTER2 CLI (RIGHT ROUTER) ==========
+
+enable
+configure terminal
+hostname R3
+
+interface g0/0
+ip address 192.168.3.1 255.255.255.0
+no shutdown
+exit
+
+interface g0/1
+ip address 10.0.0.6 255.255.255.252
+no shutdown
+exit
+
+router ospf 1
+router-id 3.3.3.3
+network 192.168.3.0 0.0.0.255 area 0
+network 10.0.0.4 0.0.0.3 area 0
+exit
+
+end
+write memory
+
+========== SUBNET MASK CALCULATION ==========
+
+LAN Network:
+
+Network Bits = 24
+Host Bits = 8
+Usable Hosts = 2^8 - 2 = 254
+Subnet Mask = 255.255.255.0
+
+Router-to-Router Network:
+
+Required Hosts = 2
+Host Bits = 2
+Usable Hosts = 2^2 - 2 = 2
+Network Bits = 32 - 2 = 30
+
+Binary Mask:
+11111111.11111111.11111111.11111100
+
+Subnet Mask = 255.255.255.252
+Block Size = 256 - 252 = 4
+
+First Link (R1-R2):
+
+Network ID: 10.0.0.0
+First Host: 10.0.0.1
+Second Host: 10.0.0.2
+Broadcast: 10.0.0.3
+
+Second Link (R2-R3):
+
+Network ID: 10.0.0.4
+First Host: 10.0.0.5
+Second Host: 10.0.0.6
+Broadcast: 10.0.0.7
+
+========== WILDCARD MASK CALCULATION ==========
+
+Wildcard Mask = 255.255.255.255 - Subnet Mask
+
+For /24:
+255.255.255.255 - 255.255.255.0
+Wildcard Mask = 0.0.0.255
+
+For /30:
+255.255.255.255 - 255.255.255.252
+Wildcard Mask = 0.0.0.3
+
+========== IMPORTANT CLI COMMAND MEANINGS ==========
+
+enable - Enter privileged EXEC mode.
+
+configure terminal - Enter global configuration mode.
+
+hostname R1 - Change router name.
+
+interface g0/0 - Select physical router interface.
+
+ip address - Assign IP address and subnet mask.
+
+no shutdown - Activate interface.
+
+router ospf 1 - Start OSPF process with process ID 1.
+
+router-id 1.1.1.1 - Assign unique OSPF router ID.
+
+network - Enable OSPF on matching interfaces and advertise connected networks.
+
+area 0 - Assign interfaces to OSPF backbone area.
+
+exit - Return to previous configuration mode.
+
+end - Return to privileged EXEC mode.
+
+write memory - Save running configuration.
+
+========== ROUTER VERIFICATION ==========
+
+Execute on all three routers:
+
+show ip interface brief
+show ip ospf neighbor
+show ip route
+show ip route ospf
+show ip protocols
+show ip ospf database
+
+Expected OSPF Neighbors:
+
+R1: 2.2.2.2
+R2: 1.1.1.1 and 3.3.3.3
+R3: 2.2.2.2
+
+Neighbor State: FULL
+
+Routing Table Symbols:
+
+C - Directly connected network
+L - Local interface address
+O - OSPF learned route
+S - Static route
+R - RIP learned route
+
+========== PING TESTING ==========
+
+PC0 → Desktop → Command Prompt
+
+ping 192.168.1.1
+ping 192.168.2.2
+ping 192.168.3.2
+tracert 192.168.3.2
+
+PC1 → Desktop → Command Prompt
+
+ping 192.168.1.2
+ping 192.168.3.2
+
+PC2 → Desktop → Command Prompt
+
+ping 192.168.1.2
+ping 192.168.2.2
+tracert 192.168.1.2
+
+========== OSPF PACKET DEMONSTRATION ==========
+
+1. Open Simulation Mode in Cisco Packet Tracer.
+2. Click Edit Filters.
+3. Select OSPF and ICMP.
+4. Generate ping from PC0 to PC2.
+5. Use Capture/Forward or Auto Capture/Play.
+6. Observe ICMP packets travelling through all three routers.
+7. Observe OSPF Hello packets when generated by routers.
+8. Click packets to inspect PDU details.
+
+========== IMPORTANT POINTS ==========
+
+OSPF: Open Shortest Path First
+Routing Type: Dynamic Link-State Routing
+Algorithm: Dijkstra's Shortest Path Algorithm
+Metric: Cost
+Administrative Distance: 110
+IP Protocol Number: 89
+Backbone Area: Area 0
+LSA: Link State Advertisement
+LSDB: Link State Database
+
+Process ID can be different on different routers.
+
+Router ID must be unique.
+
+OSPF automatically learns remote networks.
+
+Only configure locally connected networks in OSPF.
+
+No switch CLI configuration required.
+No VLAN configuration required.
+No static routing required.
+No default gateway required on switches.
+
+Configured router interfaces should show up/up.
+
+If ping initially fails, allow OSPF neighbor formation and repeat the ping.
+
+The inter-router IP addresses are based on the selected /30 addressing scheme.
+
+========== SAVE FILE ==========
+
+File → Save As → Q8_OSPF.pkt
+
+========== END ==========

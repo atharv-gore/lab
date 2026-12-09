@@ -1,0 +1,419 @@
+Q8 - OSPF ROUTING PROTOCOL (TRIANGLE TOPOLOGY)
+
+========== DEVICES REQUIRED ==========
+
+3 Routers (2911)
+3 Switches (2960-24TT)
+3 PCs
+
+========== CONNECTIONS ==========
+
+Router0 G0/1 → Router1 G0/1
+Router1 G0/2 → Router2 G0/1
+Router0 G0/2 → Router2 G0/2
+
+Router0 G0/0 → Switch0 Fa0/2
+Router1 G0/0 → Switch1 Fa0/2
+Router2 G0/0 → Switch2 Fa0/2
+
+PC0 Fa0 → Switch0 Fa0/1
+PC1 Fa0 → Switch1 Fa0/1
+PC2 Fa0 → Switch2 Fa0/1
+
+Use Connections → Automatically Choose Connection Type.
+
+========== PC IP CONFIGURATION ==========
+
+PC0:
+IP Address: 192.168.1.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.1.1
+
+PC1:
+IP Address: 192.168.2.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.2.1
+
+PC2:
+IP Address: 192.168.3.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.3.1
+
+========== ROUTER IP CONFIGURATION ==========
+
+Router0 (R1):
+G0/0: 192.168.1.1
+G0/1: 10.0.0.1
+G0/2: 10.0.0.9
+
+Router1 (R2):
+G0/0: 192.168.2.1
+G0/1: 10.0.0.2
+G0/2: 10.0.0.5
+
+Router2 (R3):
+G0/0: 192.168.3.1
+G0/1: 10.0.0.6
+G0/2: 10.0.0.10
+
+LAN Subnet Mask: 255.255.255.0
+Router-to-Router Subnet Mask: 255.255.255.252
+
+========== ROUTER0 CLI (R1) ==========
+
+enable
+configure terminal
+hostname R1
+
+interface g0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+
+interface g0/1
+ip address 10.0.0.1 255.255.255.252
+no shutdown
+exit
+
+interface g0/2
+ip address 10.0.0.9 255.255.255.252
+no shutdown
+exit
+
+router ospf 1
+router-id 1.1.1.1
+network 192.168.1.0 0.0.0.255 area 0
+network 10.0.0.0 0.0.0.3 area 0
+network 10.0.0.8 0.0.0.3 area 0
+exit
+
+end
+write memory
+
+========== ROUTER1 CLI (R2) ==========
+
+enable
+configure terminal
+hostname R2
+
+interface g0/0
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+
+interface g0/1
+ip address 10.0.0.2 255.255.255.252
+no shutdown
+exit
+
+interface g0/2
+ip address 10.0.0.5 255.255.255.252
+no shutdown
+exit
+
+router ospf 1
+router-id 2.2.2.2
+network 192.168.2.0 0.0.0.255 area 0
+network 10.0.0.0 0.0.0.3 area 0
+network 10.0.0.4 0.0.0.3 area 0
+exit
+
+end
+write memory
+
+========== ROUTER2 CLI (R3) ==========
+
+enable
+configure terminal
+hostname R3
+
+interface g0/0
+ip address 192.168.3.1 255.255.255.0
+no shutdown
+exit
+
+interface g0/1
+ip address 10.0.0.6 255.255.255.252
+no shutdown
+exit
+
+interface g0/2
+ip address 10.0.0.10 255.255.255.252
+no shutdown
+exit
+
+router ospf 1
+router-id 3.3.3.3
+network 192.168.3.0 0.0.0.255 area 0
+network 10.0.0.4 0.0.0.3 area 0
+network 10.0.0.8 0.0.0.3 area 0
+exit
+
+end
+write memory
+
+========== SUBNET MASK CALCULATION ==========
+
+LAN Network:
+
+Network Bits = 24
+Host Bits = 8
+Usable Hosts = 2^8 - 2 = 254
+Subnet Mask = 255.255.255.0
+
+Router-to-Router Network:
+
+Required Hosts = 2
+Host Bits = 2
+Usable Hosts = 2^2 - 2 = 2
+Network Bits = 32 - 2 = 30
+Subnet Mask = 255.255.255.252
+Block Size = 256 - 252 = 4
+
+R1-R2 Link:
+
+Network ID: 10.0.0.0
+R1: 10.0.0.1
+R2: 10.0.0.2
+Broadcast: 10.0.0.3
+
+R2-R3 Link:
+
+Network ID: 10.0.0.4
+R2: 10.0.0.5
+R3: 10.0.0.6
+Broadcast: 10.0.0.7
+
+R1-R3 Link:
+
+Network ID: 10.0.0.8
+R1: 10.0.0.9
+R3: 10.0.0.10
+Broadcast: 10.0.0.11
+
+========== WILDCARD MASK CALCULATION ==========
+
+Wildcard Mask = 255.255.255.255 - Subnet Mask
+
+For LAN (/24):
+
+255.255.255.255 - 255.255.255.0
+Wildcard Mask = 0.0.0.255
+
+For Router-to-Router (/30):
+
+255.255.255.255 - 255.255.255.252
+Wildcard Mask = 0.0.0.3
+
+Wildcard bit 0: Must match.
+Wildcard bit 1: Can vary.
+
+========== VERIFICATION COMMANDS ==========
+
+Execute on all three routers:
+
+show ip interface brief
+show ip ospf neighbor
+show ip route
+show ip route ospf
+show ip protocols
+show ip ospf database
+
+Expected Neighbors:
+
+R1: 2.2.2.2 and 3.3.3.3
+R2: 1.1.1.1 and 3.3.3.3
+R3: 1.1.1.1 and 2.2.2.2
+
+Neighbor State: FULL
+
+All three configured interfaces should show up/up.
+
+========== PING TESTING ==========
+
+PC0 Command Prompt:
+
+ping 192.168.1.1
+ping 192.168.2.2
+ping 192.168.3.2
+tracert 192.168.3.2
+
+PC1 Command Prompt:
+
+ping 192.168.1.2
+ping 192.168.3.2
+
+PC2 Command Prompt:
+
+ping 192.168.1.2
+ping 192.168.2.2
+tracert 192.168.1.2
+
+========== SHORTEST PATH DEMONSTRATION ==========
+
+PC0 Command Prompt:
+
+tracert 192.168.3.2
+
+Expected path with equal interface costs:
+
+PC0 → R1 → R3 → PC2
+
+========== AUTOMATIC REROUTING DEMONSTRATION ==========
+
+Disable the direct connection between R1 and R3.
+
+R1 CLI:
+
+enable
+configure terminal
+interface g0/2
+shutdown
+exit
+end
+
+Allow OSPF to recalculate routes.
+
+Execute on R1:
+
+show ip ospf neighbor
+show ip route ospf
+
+PC0 Command Prompt:
+
+ping 192.168.3.2
+tracert 192.168.3.2
+
+Expected new path:
+
+PC0 → R1 → R2 → R3 → PC2
+
+========== RESTORE ORIGINAL CONNECTION ==========
+
+R1 CLI:
+
+enable
+configure terminal
+interface g0/2
+no shutdown
+exit
+end
+
+After OSPF convergence:
+
+show ip ospf neighbor
+show ip route ospf
+
+PC0 Command Prompt:
+
+tracert 192.168.3.2
+
+Expected path:
+
+PC0 → R1 → R3 → PC2
+
+========== OPTIONAL COST DEMONSTRATION ==========
+
+Increase the direct R1-R3 link cost without disconnecting it.
+
+R1 CLI:
+
+enable
+configure terminal
+interface g0/2
+ip ospf cost 100
+exit
+end
+
+PC0 Command Prompt:
+
+tracert 192.168.3.2
+
+With default costs on the remaining GigabitEthernet interfaces, OSPF should prefer R1 → R2 → R3.
+
+Restore default interface cost:
+
+enable
+configure terminal
+interface g0/2
+no ip ospf cost
+exit
+end
+write memory
+
+========== SIMULATION MODE ==========
+
+1. Select Simulation Mode.
+2. Open Edit Filters.
+3. Select OSPF and ICMP.
+4. Generate ping from PC0 to PC2.
+5. Use Capture/Forward or Auto Capture/Play.
+6. Observe packet transmission.
+7. Observe OSPF Hello packets.
+8. Inspect PDU details.
+
+========== IMPORTANT COMMAND MEANINGS ==========
+
+router ospf 1 - Start OSPF process.
+
+router-id - Assign unique router identification.
+
+network - Enable OSPF on matching interfaces and advertise connected networks.
+
+area 0 - Backbone area.
+
+ip ospf cost - Manually change OSPF interface cost.
+
+shutdown - Disable interface.
+
+no shutdown - Enable interface.
+
+show ip ospf neighbor - Display OSPF neighbors.
+
+show ip route ospf - Display OSPF learned routes.
+
+========== IMPORTANT VIVA POINTS ==========
+
+OSPF: Open Shortest Path First
+Routing Type: Dynamic Link-State Routing
+Algorithm: Dijkstra's Shortest Path Algorithm
+Metric: Cost
+Administrative Distance: 110
+IP Protocol Number: 89
+Backbone Area: Area 0
+
+LSA: Link State Advertisement
+LSDB: Link State Database
+
+Process ID: Local OSPF process identification.
+Router ID: Unique identification of each OSPF router.
+
+Wildcard Mask: Selects matching interfaces.
+
+OSPF selects the lowest-cost path, not necessarily the path with the fewest hops.
+
+OSPF automatically recalculates routes when a connection fails.
+
+C - Directly connected route.
+L - Local interface address.
+O - OSPF learned route.
+
+========== IMPORTANT INSTRUCTIONS ==========
+
+No switch CLI configuration required.
+No VLAN configuration required.
+No static routing required.
+
+Triangle topology is not compulsory for basic OSPF, but it demonstrates shortest-path selection and automatic rerouting.
+
+If the original linear topology is already configured, only configure the additional G0/2 interfaces and add network 10.0.0.8 0.0.0.3 area 0 on R1 and R3.
+
+No changes are required on R2.
+
+Restore all connections and default OSPF costs before saving.
+
+========== SAVE FILE ==========
+
+File → Save As → Q8_OSPF.pkt
+
+========== END ==========
