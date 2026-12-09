@@ -62,6 +62,10 @@ Expected: FC: no differences encountered
 6. Stop Wireshark capture and save as udp-file-transfer.pcapng.
 Right-click a UDP packet > Follow > UDP Stream.
 
+udp.port == 5000
+udp.port == 5000 && udp.length > 8
+udp.port == 5000 && udp.length == 8 
+
 7. For two-machine execution:
 Connect both machines to the same LAN or Wi-Fi.
 Run ipconfig on the receiver machine.

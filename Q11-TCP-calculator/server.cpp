@@ -26,12 +26,11 @@ int main()
     recv(client, buffer, 1023, 0);
 
     stringstream ss(buffer);
-    
     string op;
     double a = 0, b = 0, result = 0;
     ss >> op >> a >> b;
 
-    double rad = a * 3.141592653589793 / 180;
+    double rad = a * 3.1415 / 180;
 
     // Arithmetic
     if(op == "+")
@@ -44,11 +43,9 @@ int main()
         result = a/b;
 
     // Trigonometry
-    else if(op == "sin")
-        result = sin(rad);
-    else if(op == "cos")
-        result = cos(rad);
-    else if(op == "tan" && abs(cos(rad)) > 0.00000001)
+    else if(op == "sin") result = sin(rad);
+    else if(op == "cos") result = cos(rad);
+    else if(op == "tan" && abs(cos(rad)) > 1e-8)
         result = tan(rad);
     else
     {
@@ -61,7 +58,6 @@ int main()
     }
 
     string reply = to_string(result);
-
     cout << "Result: " << reply << endl;
 
     send(client, reply.c_str(), reply.size(), 0);

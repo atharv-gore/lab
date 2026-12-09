@@ -1,0 +1,275 @@
+# Q14 - Analysis of Ethernet, IP, TCP and UDP Packet Formats Using Wireshark
+
+## AIM
+
+To analyze packet formats of Ethernet, IP, TCP and UDP using Wireshark for traffic analysis in wired and wireless peer-to-peer networks.
+
+## THEORY
+
+Wireshark is a network packet analyzer used to capture and analyze network packets. It displays information such as source and destination addresses, port numbers, protocol, packet length and header fields.
+
+Encapsulation is the process of adding protocol headers to data as it passes through different network layers.
+
+Data → TCP/UDP Segment/Datagram → IP Packet → Ethernet Frame
+
+## 1. ETHERNET
+
+Ethernet operates at the Data Link Layer of the OSI model. It uses MAC addresses for communication within a local network.
+
+Ethernet II header size: 14 bytes.
+
+Header fields:
+
+- Destination MAC Address (6 bytes): MAC address of the destination on the local link.
+- Source MAC Address (6 bytes): MAC address of the sender.
+- EtherType (2 bytes): Identifies the encapsulated protocol.
+- Payload: Contains upper-layer data.
+- FCS (4 bytes): Used for error detection using CRC. It is a trailer, not part of the header.
+
+EtherType values:
+- IPv4: 0x0800
+- IPv6: 0x86DD
+- ARP: 0x0806
+
+MAC address size: 48 bits.
+Data unit: Frame.
+OSI Layer: Data Link Layer.
+
+## 2. INTERNET PROTOCOL (IPv4)
+
+IP operates at the Network Layer. It provides logical addressing and routing of packets between different networks. IP is connectionless and provides best-effort delivery.
+
+IPv4 header size: 20–60 bytes.
+
+Header fields:
+
+- Version (4 bits): Specifies the IP version.
+- IHL (4 bits): Specifies header length.
+- DSCP/ECN (8 bits): Traffic priority and congestion notification.
+- Total Length (16 bits): Total size of the IP packet.
+- Identification (16 bits): Identifies fragmented packets belonging to the same original datagram.
+- Flags (3 bits): Controls fragmentation.
+- Fragment Offset (13 bits): Specifies the fragment position.
+- TTL (8 bits): Limits the lifetime of a packet in router hops.
+- Protocol (8 bits): Identifies the upper-layer protocol.
+- Header Checksum (16 bits): Detects errors in the IPv4 header.
+- Source IP Address (32 bits): Sender's IP address.
+- Destination IP Address (32 bits): Receiver's IP address.
+- Options: Additional information, if present.
+
+Protocol numbers:
+- ICMP = 1
+- TCP = 6
+- UDP = 17
+- OSPF = 89
+
+IPv4 address size: 32 bits.
+IPv6 address size: 128 bits.
+Data unit: Packet.
+OSI Layer: Network Layer.
+
+## 3. TRANSMISSION CONTROL PROTOCOL (TCP)
+
+TCP is a connection-oriented and reliable transport layer protocol. It provides ordered delivery, error detection, retransmission, flow control and congestion control.
+
+TCP header size: 20–60 bytes.
+
+Header fields:
+
+- Source Port (16 bits): Identifies the sender application.
+- Destination Port (16 bits): Identifies the receiver application.
+- Sequence Number (32 bits): Identifies the byte position in the data stream.
+- Acknowledgement Number (32 bits): Specifies the next expected byte.
+- Data Offset (4 bits): Specifies TCP header length.
+- Reserved: Reserved for future use.
+- Flags: Controls connection and data transmission.
+- Window Size (16 bits): Used for flow control.
+- Checksum (16 bits): Used for error detection.
+- Urgent Pointer (16 bits): Indicates urgent data when URG is set.
+- Options: Additional TCP parameters.
+
+TCP Flags:
+
+- SYN: Establish connection.
+- ACK: Indicates valid acknowledgement.
+- FIN: Close connection gracefully.
+- PSH: Requests prompt delivery of data.
+- RST: Reset connection.
+- URG: Indicates urgent pointer is valid.
+- ECE: Congestion notification.
+- CWR: Indicates congestion window reduction.
+
+TCP Three-Way Handshake:
+
+Client → Server: SYN
+Server → Client: SYN + ACK
+Client → Server: ACK
+
+TCP Connection Termination:
+
+Client → Server: FIN
+Server → Client: ACK
+Server → Client: FIN
+Client → Server: ACK
+
+Protocol number: 6.
+Data unit: Segment.
+OSI Layer: Transport Layer.
+
+## 4. USER DATAGRAM PROTOCOL (UDP)
+
+UDP is a connectionless transport layer protocol. It provides low-overhead data transmission but does not guarantee delivery, ordering or retransmission.
+
+UDP does not require connection establishment or termination.
+
+UDP header size: 8 bytes.
+
+Header fields:
+
+- Source Port (16 bits): Identifies the sender application.
+- Destination Port (16 bits): Identifies the receiver application.
+- Length (16 bits): Total length of UDP header and data.
+- Checksum (16 bits): Used for error detection.
+
+UDP is commonly used in DNS, DHCP, online gaming, live streaming and VoIP.
+
+Protocol number: 17.
+Data unit: Datagram.
+OSI Layer: Transport Layer.
+
+## 5. TCP VS UDP
+
+TCP:
+- Connection-oriented.
+- Reliable.
+- Ordered delivery.
+- Acknowledgement and retransmission.
+- Flow and congestion control.
+- Header size: 20–60 bytes.
+- Uses three-way handshake.
+- Used in HTTP, HTTPS, FTP and SSH.
+
+UDP:
+- Connectionless.
+- No delivery guarantee.
+- No ordering guarantee.
+- No automatic acknowledgement or retransmission.
+- Lower overhead.
+- Header size: 8 bytes.
+- No handshake.
+- Used in DNS, DHCP, VoIP and gaming.
+
+## 6. IMPORTANT PORT NUMBERS
+
+- FTP: 20, 21
+- SSH: 22
+- Telnet: 23
+- SMTP: 25
+- DNS: 53
+- DHCP: 67, 68
+- HTTP: 80
+- POP3: 110
+- IMAP: 143
+- HTTPS: 443
+
+Port number size: 16 bits.
+Port range: 0–65535.
+
+## 7. ALGORITHM
+
+1. Start.
+2. Connect computers using wired or wireless network.
+3. Open Wireshark.
+4. Select Ethernet or Wi-Fi network adapter.
+5. Start packet capturing.
+6. Generate TCP, UDP and ICMP traffic.
+7. Apply appropriate protocol filters.
+8. Select captured packets.
+9. Expand and analyze Ethernet, IPv4, TCP and UDP headers.
+10. Observe source and destination addresses, ports, length and checksum.
+11. Stop and save packet capture.
+12. Stop.
+
+## 8. COMMANDS TO GENERATE TRAFFIC
+
+Ethernet, IPv4 and ICMP:
+ping -4 google.com
+
+TCP:
+curl.exe -4 http://example.com
+
+UDP/DNS:
+nslookup google.com
+
+For actual peer-to-peer communication, execute Q10 TCP and Q13 UDP socket programs between two computers connected to the same network.
+
+## 9. WIRESHARK FILTERS
+
+eth
+ip
+tcp
+udp
+icmp
+arp
+dns
+
+TCP handshake:
+tcp.flags.syn == 1
+
+TCP data packets:
+tcp.len > 0
+
+TCP connection termination:
+tcp.flags.fin == 1
+
+TCP socket program:
+tcp.port == 5000
+
+UDP socket program:
+udp.port == 5000
+
+IPv4 address filter:
+ip.addr == 192.168.1.2
+
+HTTP packets:
+tcp.port == 80
+
+DNS packets:
+udp.port == 53
+
+## 10. IMPORTANT VIVA POINTS
+
+- Ethernet II header: 14 bytes.
+- Ethernet FCS: 4 bytes.
+- IPv4 header: 20–60 bytes.
+- IPv6 base header: 40 bytes.
+- TCP header: 20–60 bytes.
+- UDP header: 8 bytes.
+- MAC address: 48 bits.
+- IPv4 address: 32 bits.
+- IPv6 address: 128 bits.
+- Port number: 16 bits.
+- TCP sequence number: 32 bits.
+- TCP acknowledgement number: 32 bits.
+- TCP protocol number: 6.
+- UDP protocol number: 17.
+- ICMP protocol number: 1.
+- OSPF protocol number: 89.
+- Switch operates mainly at Layer 2.
+- Router operates at Layer 3.
+- TCP and UDP operate at Layer 4.
+- TTL decreases when a packet passes through a router.
+- ARP resolves IPv4 addresses to MAC addresses on a local network.
+- DNS resolves domain names to IP addresses.
+- TCP acknowledgement number represents the next expected byte.
+- UDP length includes its header and payload.
+- IPv4 total length includes its header and payload.
+- Wi-Fi uses IEEE 802.11.
+- Ethernet uses IEEE 802.3.
+- Loopback IP address: 127.0.0.1.
+- Wireless captures may display Ethernet-style headers depending on the adapter.
+- FCS may not be visible because the network adapter often removes it.
+
+## RESULT
+
+Ethernet, IPv4, TCP and UDP packet formats were successfully captured and analyzed using Wireshark. Their header fields, addressing mechanisms and transmission characteristics were studied.

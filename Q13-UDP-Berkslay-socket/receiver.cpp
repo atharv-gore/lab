@@ -24,14 +24,12 @@ int main()
     bind(receiver, (sockaddr*)&addr, sizeof(addr));
 
     cout << "Waiting for file..." << endl;
-
     ofstream file(name, ios::binary);
 
     char buffer[1024];
     int n;
 
-    while((n = recvfrom(receiver, buffer, 1024,0, NULL, NULL)) > 0)
-    {
+    while((n = recvfrom(receiver, buffer, 1024,0, NULL, NULL)) > 0){
         file.write(buffer, n);
     }
 

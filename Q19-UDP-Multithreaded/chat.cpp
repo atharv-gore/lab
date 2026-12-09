@@ -11,8 +11,7 @@ DWORD WINAPI sendMsg(LPVOID arg){
     string msg;
 
     while(getline(cin,msg)){
-        sendto(s,msg.c_str(),msg.size(),0,
-               (sockaddr*)&peer,sizeof(peer));
+        sendto(s,msg.c_str(),msg.size(),0,(sockaddr*)&peer,sizeof(peer));
 
         if(msg=="exit")
             break;
@@ -72,6 +71,7 @@ int main(){
     cout<<"Enter peer port: ";
     cin>>peerPort;
 
+    //configure destination
     peer.sin_family=AF_INET;
     peer.sin_port=htons(peerPort);
     peer.sin_addr.s_addr=inet_addr(ip.c_str());

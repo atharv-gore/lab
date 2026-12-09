@@ -15,8 +15,7 @@ int main()
     addr.sin_port = htons(5000);
     addr.sin_addr.s_addr = inet_addr("127.0.0.1");
 
-    if(connect(client, (sockaddr*)&addr, sizeof(addr)) != 0)
-    {
+    if(connect(client, (sockaddr*)&addr, sizeof(addr)) != 0){
         cout << "Connection failed";
         closesocket(client);
         WSACleanup();

@@ -3,8 +3,7 @@
 #include <winsock2.h>
 using namespace std;
 
-int main()
-{
+int main(){
     ifstream file("input.txt", ios::binary);
 
     if(!file){

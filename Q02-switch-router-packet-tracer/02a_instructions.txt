@@ -1,0 +1,167 @@
+Q2(A) - WIRED AND WIRELESS NETWORK
+
+========== DEVICES REQUIRED ==========
+
+1 Switch (2960-24TT)
+1 Hub-PT
+1 AccessPoint-PT
+5 PC-PT
+1 Laptop-PT
+
+========== CONNECTIONS ==========
+
+PC0 Fa0 → Switch Fa0/1
+PC1 Fa0 → Switch Fa0/2
+Hub Fa2 → Switch Fa0/3
+Access Point Port 0 → Switch Fa0/4
+PC2 Fa0 → Hub Fa0
+PC3 Fa0 → Hub Fa1
+
+PC4 and Laptop0 connect wirelessly to Access Point.
+
+Use Connections → Automatically Choose Connection Type.
+
+========== IP CONFIGURATION ==========
+
+PC → Desktop → IP Configuration → Static
+
+PC0: 192.168.10.11
+PC1: 192.168.10.12
+PC2: 192.168.10.13
+PC3: 192.168.10.14
+PC4: 192.168.10.21
+Laptop0: 192.168.10.22
+
+Switch Management IP: 192.168.10.1
+
+Subnet Mask: 255.255.255.0
+Default Gateway: Blank
+DNS Server: Blank
+
+========== WIRELESS CARD INSTALLATION ==========
+
+1. Open PC4 → Physical.
+2. Turn off power.
+3. Remove Ethernet module.
+4. Insert WMP300N wireless module.
+5. Turn on power.
+
+For Laptop0, follow the same procedure using WPC300N.
+
+========== ACCESS POINT CONFIGURATION ==========
+
+Access Point → Config → Port 1
+
+Port Status: On
+SSID: College_WiFi
+Authentication: WPA2-PSK
+Password: College123
+
+========== CONNECT WIRELESS DEVICES ==========
+
+1. PC4/Laptop0 → Desktop → PC Wireless.
+2. Click Connect.
+3. Click Refresh.
+4. Select College_WiFi.
+5. Enter password College123.
+6. Connect.
+7. Assign static IP address to wireless interface.
+
+========== SWITCH CLI ==========
+
+enable
+configure terminal
+hostname SW1
+interface vlan 1
+ip address 192.168.10.1 255.255.255.0
+no shutdown
+exit
+end
+write memory
+
+========== SWITCH VERIFICATION ==========
+
+show ip interface brief
+show vlan brief
+show interfaces status
+show mac address-table
+
+========== CLI COMMAND MEANINGS ==========
+
+enable - Enter privileged EXEC mode.
+configure terminal - Enter global configuration mode.
+hostname SW1 - Change switch name.
+interface vlan 1 - Select virtual switch interface.
+ip address - Assign management IP and subnet mask.
+no shutdown - Enable interface.
+exit - Return to previous configuration mode.
+end - Return to privileged EXEC mode.
+write memory - Save configuration permanently.
+
+========== PING TESTING ==========
+
+PC0 → Desktop → Command Prompt
+
+ping 192.168.10.1
+ping 192.168.10.12
+ping 192.168.10.13
+ping 192.168.10.14
+ping 192.168.10.21
+ping 192.168.10.22
+
+PC4 → Desktop → Command Prompt
+
+ping 192.168.10.11
+ping 192.168.10.13
+ping 192.168.10.22
+
+========== ADDITIONAL COMMANDS ==========
+
+ipconfig /all
+arp -a
+netstat
+
+========== WINDOWS CMD NETWORKING COMMANDS ==========
+ping -4 google.com
+pathping google.com
+ipconfig /all
+arp -a
+netstat -ano
+nbtstat -n
+nslookup google.com
+route print
+tracert google.com
+nmap 127.0.0.1
+
+Linux alternatives:
+
+ifconfig
+traceroute google.com
+
+Nmap requires separate installation.
+
+========== IMPORTANT POINTS ==========
+
+Switch - Works using MAC addresses at Layer 2.
+
+Hub - Repeats incoming signals to all other ports.
+
+Access Point - Connects wireless devices to wired network.
+
+VLAN - Virtual Local Area Network.
+
+SVI - Switched Virtual Interface.
+
+Switch management IP is optional for basic communication.
+
+All devices belong to the same network, so no router or default gateway is required.
+
+No CLI configuration is required for Hub.
+
+========== SAVE FILE ==========
+
+File → Save As → Q2_A.pkt
+
+NOTE: Current topology contains six computers. To strictly satisfy the question's 2–4 computer requirement, remove PC1 and PC3. The remaining ping commands should target only connected computers.
+
+========== END ==========

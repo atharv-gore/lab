@@ -66,7 +66,6 @@ int main(){
         cin>>ip;
 
         addr.sin_addr.s_addr=inet_addr(ip.c_str());
-
         if(connect(s,(sockaddr*)&addr,sizeof(addr))==SOCKET_ERROR){
             cout<<"Connection failed\n";
             closesocket(s);

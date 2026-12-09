@@ -18,8 +18,8 @@ int main(){
     listen(s,1);
 
     cout<<"Waiting for sender...\n";
-
     SOCKET client=accept(s,NULL,NULL);
+
     if(client==INVALID_SOCKET){
         closesocket(s);
         WSACleanup();
@@ -37,7 +37,10 @@ int main(){
 
     int n=code.size();
 
-    if(bytes<=0 || (n!=11 && n!=12)){
+    // Validate received code
+    if(bytes<0 || (n!=11 && n!=12) ||
+       code.find_first_not_of("01")!=string::npos){
+
         cout<<"Invalid Hamming code\n";
         closesocket(client);
         closesocket(s);
@@ -55,18 +58,23 @@ int main(){
 
     // Detect error position
     int error=0;
+
     for(int p=1;p<=n;p*=2){
         int parity=0;
 
         for(int i=1;i<=n;i++){
-            if(i&p)parity^=h[i];
+            if(i&p)
+                parity^=h[i];
         }
 
-        if(parity!=0) error+=p;
+        if(parity!=0)
+            error+=p;
     }
 
     // Correct error
-    if(error==0)cout<<"No error detected\n";
+    if(error==0){
+        cout<<"No error detected\n";
+    }
     else if(error<=n){
         cout<<"Error at position: "<<error<<endl;
         h[error]^=1;
@@ -80,6 +88,7 @@ int main(){
     }
 
     cout<<"Corrected code: ";
+
     for(int i=1;i<=n;i++)
         cout<<h[i];
 

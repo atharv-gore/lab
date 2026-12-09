@@ -43,19 +43,24 @@ int main(){
         return 1;
     }
 
+    //character to binary
     string data=bitset<8>((unsigned char)ch).to_string();
+    if(m==7)
+        data=data.substr(1);
 
-    if(m==7) data=data.substr(1);
     cout<<"ASCII data: "<<data<<endl;
 
+    //2^r >= m+r+1
+    // Calculate number of parity bits
     int r=0;
     while((1<<r)<m+r+1)
         r++;
 
     int n=m+r;
     int h[20]={0};
-    int j=0;
+    int j=0; //traverse original string
 
+    // Insert data bits
     for(int i=1;i<=n;i++){
         if((i&(i-1))!=0){
             h[i]=data[j]-'0';
@@ -63,9 +68,11 @@ int main(){
         }
     }
 
+    // Calculate parity bits
     for(int p=1;p<=n;p*=2){
         for(int i=1;i<=n;i++){
-            if(i&p) h[p]^=h[i]; //xor
+            if(i&p)
+                h[p]^=h[i];
         }
     }
 
@@ -73,21 +80,42 @@ int main(){
     for(int i=1;i<=n;i++)
         cout<<h[i];
 
+    // Introduce single-bit error
     int error;
     cout<<"\nEnter error position (0 for no error): ";
     cin>>error;
 
-    if(error>=1 && error<=n)
-        h[error]^=1;
+    if(error>=1 && error<=n) h[error]^=1;
 
+    // Convert array into string
     string code="";
     for(int i=1;i<=n;i++)
         code+=char(h[i]+'0');
 
     cout<<"Transmitted code: "<<code<<endl;
-    send(s,code.c_str(),code.size(),0);
+
+    // Send complete Hamming code
+    int total=0;
+    while(total<n){
+        int sent=send(s,code.c_str()+total,n-total,0);
+
+        if(sent<=0){
+            cout<<"Transmission failed\n";
+            closesocket(s);
+            WSACleanup();
+            return 1;
+        }
+
+        total+=sent;
+    }
+
+    shutdown(s,SD_SEND);
 
     closesocket(s);
     WSACleanup();
     return 0;
 }
+
+/*
+
+*/

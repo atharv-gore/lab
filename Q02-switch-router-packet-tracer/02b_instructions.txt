@@ -1,0 +1,324 @@
+# Q2 - Setting Up Computer Networks and Networking Commands
+
+========== PART A: WIRED NETWORK ==========
+
+Devices:
+- 1 Switch (2960)
+- 4 PCs
+- Copper straight-through cables
+
+Connections:
+PC0 Fa0 → Switch Fa0/1
+PC1 Fa0 → Switch Fa0/2
+PC2 Fa0 → Switch Fa0/3
+PC3 Fa0 → Switch Fa0/4
+
+PC → Desktop → IP Configuration → Static
+
+PC0: 192.168.1.1
+PC1: 192.168.1.2
+PC2: 192.168.1.3
+PC3: 192.168.1.4
+
+Subnet Mask: 255.255.255.0
+Default Gateway: Blank
+
+PC0 → Desktop → Command Prompt:
+
+ping 192.168.1.2
+ping 192.168.1.3
+ping 192.168.1.4
+ipconfig /all
+arp -a
+
+Save as Q2_Wired.pkt.
+
+========== PART A: WIRED AND WIRELESS NETWORK ==========
+
+Devices:
+- 1 Switch (2960)
+- 1 Hub
+- 1 Access Point
+- 4 PCs and 2 Laptops (existing topology)
+
+Connections:
+
+PC0 → Switch Fa0/1
+PC1 → Switch Fa0/2
+Hub Fa0 → Switch Fa0/3
+Access Point → Switch Fa0/4
+PC2 → Hub Fa1
+PC3 → Hub Fa2
+Laptop0 and Laptop1 → Access Point wirelessly
+
+IP Configuration:
+
+PC0: 192.168.10.11
+PC1: 192.168.10.12
+PC2: 192.168.10.13
+PC3: 192.168.10.14
+Laptop0: 192.168.10.21
+Laptop1: 192.168.10.22
+
+All Subnet Masks: 255.255.255.0
+Default Gateway: Blank
+
+To strictly satisfy the 2–4 computers requirement, remove PC1 and PC3.
+
+WIRELESS CARD INSTALLATION:
+
+1. Laptop → Physical.
+2. Turn off laptop.
+3. Remove Ethernet module.
+4. Insert WPC300N wireless module.
+5. Turn on laptop.
+
+ACCESS POINT CONFIGURATION:
+
+Access Point → Config → Wireless Port
+
+Port Status: On
+SSID: College_WiFi
+Authentication: WPA2-PSK
+Password: College123
+
+Laptop → Desktop → PC Wireless → Connect.
+Select College_WiFi and enter password.
+Assign static IP addresses.
+
+SWITCH CLI (MANAGEMENT IP):
+
+enable
+configure terminal
+interface vlan 1
+ip address 192.168.10.1 255.255.255.0
+no shutdown
+exit
+end
+write memory
+
+PC0 COMMAND PROMPT:
+
+ping 192.168.10.1
+ping 192.168.10.13
+ping 192.168.10.21
+ping 192.168.10.22
+
+LAPTOP0 COMMAND PROMPT:
+
+ping 192.168.10.11
+ping 192.168.10.22
+
+Save as Q2_Wired_Wireless.pkt.
+
+========== NETWORKING COMMANDS ==========
+
+Execute in Windows CMD or PowerShell:
+
+ping -4 google.com
+pathping google.com
+ipconfig
+ipconfig /all
+arp -a
+netstat -ano
+nbtstat -n
+nslookup google.com
+route print
+tracert google.com
+nmap 127.0.0.1
+
+Linux commands:
+
+ifconfig
+traceroute google.com
+
+Nmap must be installed separately.
+
+========== PART B: SWITCH AND ROUTER CONFIGURATION ==========
+
+Use Office 1 and Office 2 topology.
+
+Devices:
+- 1 Router
+- 2 Switches (2960)
+- 6 PCs
+
+CONNECTIONS:
+
+PC0 → Switch0 Fa0/3
+PC1 → Switch0 Fa0/2
+PC2 → Switch0 Fa0/1
+Switch0 Fa0/4 → Router G0/0/0
+
+Router G0/0/1 → Switch1 Fa0/1
+PC3 → Switch1 Fa0/2
+PC4 → Switch1 Fa0/3
+PC5 → Switch1 Fa0/4
+
+Use automatically choose connection type.
+
+========== PC CONFIGURATION ==========
+
+OFFICE 1:
+
+PC0: 192.168.1.1
+PC1: 192.168.1.2
+PC2: 192.168.1.3
+
+Default Gateway: 192.168.1.4
+
+OFFICE 2:
+
+PC3: 192.120.2.1
+PC4: 192.120.2.2
+PC5: 192.120.2.3
+
+Default Gateway: 192.120.2.4
+
+All Subnet Masks: 255.255.255.0
+
+========== ROUTER CLI ==========
+
+enable
+configure terminal
+hostname R1
+
+interface g0/0/0
+ip address 192.168.1.4 255.255.255.0
+no shutdown
+exit
+
+interface g0/0/1
+ip address 192.120.2.4 255.255.255.0
+no shutdown
+exit
+
+end
+write memory
+
+show ip interface brief
+show ip route
+
+========== SWITCH0 CLI ==========
+
+enable
+configure terminal
+hostname SW1
+
+vlan 10
+name OFFICE1
+exit
+
+interface range fa0/1 - 4
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+interface vlan 10
+ip address 192.168.1.10 255.255.255.0
+no shutdown
+exit
+
+ip default-gateway 192.168.1.4
+
+end
+write memory
+
+========== SWITCH1 CLI ==========
+
+enable
+configure terminal
+hostname SW2
+
+vlan 20
+name OFFICE2
+exit
+
+interface range fa0/1 - 4
+switchport mode access
+switchport access vlan 20
+no shutdown
+exit
+
+interface vlan 20
+ip address 192.120.2.10 255.255.255.0
+no shutdown
+exit
+
+ip default-gateway 192.120.2.4
+
+end
+write memory
+
+========== SWITCH VERIFICATION ==========
+
+Execute on both switches:
+
+show vlan brief
+show interfaces status
+show ip interface brief
+show mac address-table
+
+========== ROUTER VERIFICATION ==========
+
+show ip interface brief
+show ip route
+
+========== PC0 COMMAND PROMPT ==========
+
+ipconfig /all
+ping 192.168.1.2
+ping 192.168.1.3
+ping 192.168.1.4
+ping 192.168.1.10
+ping 192.120.2.1
+ping 192.120.2.2
+ping 192.120.2.3
+ping 192.120.2.10
+arp -a
+tracert 192.120.2.1
+
+Save as Q2_Router_Switch.pkt.
+
+========== RJ45 CABLE PREPARATION ==========
+
+T568A:
+
+1. White Green
+2. Green
+3. White Orange
+4. Blue
+5. White Blue
+6. Orange
+7. White Brown
+8. Brown
+
+T568B:
+
+1. White Orange
+2. Orange
+3. White Green
+4. Blue
+5. White Blue
+6. Green
+7. White Brown
+8. Brown
+
+Straight-through cable: A-A or B-B
+Crossover cable: A-B
+
+Preparation:
+1. Strip outer cable covering.
+2. Arrange wires according to standard.
+3. Trim wires equally.
+4. Insert into RJ45 connector.
+5. Crimp using crimping tool.
+6. Verify using LAN cable tester.
+
+========== IMPORTANT INSTRUCTIONS ==========
+
+- Execute show commands at Router# or Switch# prompt.
+- Use end to exit configuration mode.
+- Check actual interface names using show ip interface brief.
+- Wait until connected
