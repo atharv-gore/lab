@@ -7,7 +7,12 @@ string crc(string data,string key){
     for(int i=0;i<=int(data.size()-key.size());i++){
         if(data[i]=='1'){
             for(int j=0;j<key.size();j++){
-                data[i+j]=(data[i+j]==key[j])?'0':'1';
+                if(data[i+j]==key[j]){
+                    data[i+j]='0';
+                }
+                else{
+                    data[i+j]='1';
+                }
             }
         }
     }

@@ -52,14 +52,14 @@ int main(){
             cout<<"No error detected\n";
             cout<<"Original data: "<<code.substr(0,8)<<endl;
 
-            send(client,"A",1,0);
+            send(client,"ACK",1,0);
             break;
         }
         else{
             cout<<"Error detected\n";
             cout<<"Requesting retransmission...\n";
 
-            send(client,"N",1,0);
+            send(client,"NAK",1,0);
         }
     }
 
